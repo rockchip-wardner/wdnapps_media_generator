@@ -54,3 +54,20 @@ RKNN3 / rk1820）与 `image-editor`（图生图 / 图编辑）。
 - The host discovers the cards through the `wdnwebui.cards` entry point group —— `manifest.json` 是宿主装载的唯一契约。
 - `tests/` — unit tests.
 - `src/wdnapps_media_generator/__init__.py` — the package version.
+
+---
+
+## ⚠️⚠️ 远端设备纪律：**不动、不用**（2026-12-01 用户定案 · 全仓适用）
+
+> **一句话**：**不要去动远端设备的服务，也不要去用远端设备的服务。**
+> 「远端设备」= LAN peer（`wdndds` 发现到的**别的板子**，在 `/api/compute`
+> 里是 `_source="adopted"`）。
+
+* ⇒ **本仓涉及**：图像编辑 / 图像生成送进模型的是**用户的图片与提示词**
+  ⇒ `cards/image_editor/service.py` 与 `cards/media_generator/service.py`
+  的 session 解析**必须**带 `include_remote=False`（取 session + 就绪
+  探针两处都要）。
+* ⇒ 本机没跑对应模型时报错，文案会直接说「本机已装 X，在**算力页**启用
+  它即可」（见宿主 `registry._disabled_reason`）⇒ **不是永久不可用**。
+* ⇒ **回归护栏**：宿主 `scripts/verify_local_only.py` 的 D 段用 AST 扫
+  `app/` + **全部**插件仓 ⇒ 新增的 session 解析漏带开关会红。

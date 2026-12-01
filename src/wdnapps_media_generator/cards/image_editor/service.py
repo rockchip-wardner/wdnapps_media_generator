@@ -568,7 +568,7 @@ class ImageEditSession:
         try:
             from app.core.compute.registry import get_registry
             return bool(get_registry().list_sessions(
-                CAPABILITY, include_remote=True))
+                CAPABILITY, include_remote=False))
         except Exception:  # noqa: BLE001
             return False
 
@@ -791,7 +791,9 @@ class ImageEditSession:
         """
         from app.core.compute.registry import get_registry
 
-        sess = get_registry().get_session(CAPABILITY)
+        # ⚠️⚠️ **只许本机**（2026-12-01 用户定案：**不用远端设备的服务**）
+        # ⇒ 送进去的是**用户的图片** ⇒ 不发给对端板子算。
+        sess = get_registry().get_session(CAPABILITY, include_remote=False)
         target = run_dir(req.run_id)
 
         attachment = None
