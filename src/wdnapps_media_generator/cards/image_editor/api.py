@@ -92,7 +92,8 @@ async def image_editor_generate(payload: Optional[dict] = None) -> dict:
     req = ImageRequest(prompt, steps=steps,
                        fixed_noise=bool(payload.get("fixed_noise")),
                        image_b64=str(payload.get("image") or ""),
-                       strength=strength)
+                       strength=strength,
+                       model_id=str(payload.get("model_id") or "").strip())
     result = get_session().start(req)
     if not result.get("ok"):
         raise HTTPException(status_code=409,

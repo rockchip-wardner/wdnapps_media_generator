@@ -55,6 +55,14 @@
           <textarea id="ie-prompt" class="ie-prompt" rows="3"
                     placeholder="描述你想怎么改这张图，例如：把背景换成夕阳下的海滩，人物保持不变"></textarea>
 
+          <div class="wdn-model-pick-row">
+            <label class="wdn-model-pick-label" for="ie-model-pick">图像处理模型</label>
+            <select id="ie-model-pick" class="wdn-model-pick"
+                    data-capability="swcap_text_to_image">
+              <option value="">自动 (本机优先)</option>
+            </select>
+          </div>
+
           <div class="ie-controls">
             <label class="ie-field">
               <span class="ie-label">保留原图</span>

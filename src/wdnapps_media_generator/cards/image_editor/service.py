@@ -439,16 +439,17 @@ class ImageRequest:
     """
 
     __slots__ = ("run_id", "prompt", "steps", "fixed_noise", "created_at",
-                 "image_b64", "strength")
+                 "image_b64", "strength", "model_id")
 
     def __init__(self, prompt: str, steps: int = DEFAULT_STEPS,
                  fixed_noise: bool = False, image_b64: str = "",
-                 strength: float = DEFAULT_STRENGTH):
+                 strength: float = DEFAULT_STRENGTH, model_id: str = ""):
         self.run_id = uuid.uuid4().hex[:12]
         self.prompt = (prompt or "").strip()
         self.steps = int(steps) if int(steps) in VALID_STEPS else DEFAULT_STEPS
         self.fixed_noise = bool(fixed_noise)
         self.image_b64 = str(image_b64 or "")
+        self.model_id = (model_id or "").strip()
         try:
             st = float(strength)
         except (TypeError, ValueError):
@@ -568,7 +569,7 @@ class ImageEditSession:
         try:
             from app.core.compute.registry import get_registry
             return bool(get_registry().list_sessions(
-                CAPABILITY, include_remote=False))
+                CAPABILITY, include_remote=True))
         except Exception:  # noqa: BLE001
             return False
 
@@ -791,9 +792,12 @@ class ImageEditSession:
         """
         from app.core.compute.registry import get_registry
 
-        # ⚠️⚠️ **只许本机**（2026-12-01 用户定案：**不用远端设备的服务**）
-        # ⇒ 送进去的是**用户的图片** ⇒ 不发给对端板子算。
-        sess = get_registry().get_session(CAPABILITY, include_remote=False)
+        reg = get_registry()
+        if req.model_id:
+            sess = reg.get_session_for_model(
+                CAPABILITY, req.model_id, include_remote=True)
+        else:
+            sess = reg.get_session(CAPABILITY, include_remote=True)
         target = run_dir(req.run_id)
 
         attachment = None

@@ -76,7 +76,8 @@ async def media_generator_generate(payload: Optional[dict] = None) -> dict:
             detail="steps 只能是 {} 之一".format(list(VALID_STEPS)),
         )
     req = ImageRequest(prompt, steps=steps,
-                       fixed_noise=bool(payload.get("fixed_noise")))
+                       fixed_noise=bool(payload.get("fixed_noise")),
+                       model_id=str(payload.get("model_id") or "").strip())
     result = get_session().start(req)
     if not result.get("ok"):
         raise HTTPException(status_code=409,

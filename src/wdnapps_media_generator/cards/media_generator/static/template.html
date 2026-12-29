@@ -18,6 +18,14 @@
           <textarea id="mg-prompt" class="mg-prompt" rows="3"
                     placeholder="描述你想生成的画面，例如：一只戴红框眼镜的猫坐在木椅上"></textarea>
 
+          <div class="wdn-model-pick-row">
+            <label class="wdn-model-pick-label" for="mg-model-pick">生图模型</label>
+            <select id="mg-model-pick" class="wdn-model-pick"
+                    data-capability="swcap_text_to_image">
+              <option value="">自动 (本机优先)</option>
+            </select>
+          </div>
+
           <div class="mg-controls">
             <label class="mg-field">
               <span class="mg-label">步数</span>

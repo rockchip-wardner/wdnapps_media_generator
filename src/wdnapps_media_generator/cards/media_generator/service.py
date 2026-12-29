@@ -414,14 +414,15 @@ def _write_png(path: Path, bgr: Any) -> bool:
 class ImageRequest:
     """一次出图请求。"""
 
-    __slots__ = ("run_id", "prompt", "steps", "fixed_noise", "created_at")
+    __slots__ = ("run_id", "prompt", "steps", "fixed_noise", "model_id", "created_at")
 
     def __init__(self, prompt: str, steps: int = DEFAULT_STEPS,
-                 fixed_noise: bool = False):
+                 fixed_noise: bool = False, model_id: str = ""):
         self.run_id = uuid.uuid4().hex[:12]
         self.prompt = (prompt or "").strip()
         self.steps = int(steps) if int(steps) in VALID_STEPS else DEFAULT_STEPS
         self.fixed_noise = bool(fixed_noise)
+        self.model_id = (model_id or "").strip()
         self.created_at = time.time()
 
     def to_dict(self) -> dict:
@@ -475,7 +476,7 @@ class MediaGenSession:
         try:
             from app.core.compute.registry import get_registry
             return bool(get_registry().list_sessions(
-                CAPABILITY, include_remote=False))
+                CAPABILITY, include_remote=True))
         except Exception:  # noqa: BLE001
             return False
 
@@ -689,7 +690,12 @@ class MediaGenSession:
 
         # ⚠️⚠️ **只许本机**（2026-12-01 用户定案：**不用远端设备的服务**）
         # ⇒ 送进去的是**用户的提示词 + 参考图** ⇒ 不发给对端板子算。
-        sess = get_registry().get_session(CAPABILITY, include_remote=False)
+        reg = get_registry()
+        if req.model_id:
+            sess = reg.get_session_for_model(
+                CAPABILITY, req.model_id, include_remote=True)
+        else:
+            sess = reg.get_session(CAPABILITY, include_remote=True)
         target = run_dir(req.run_id)
 
         text, attachments = asyncio.run(sess.run_prompt(

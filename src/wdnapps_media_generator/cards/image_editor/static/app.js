@@ -338,6 +338,7 @@
       fixed_noise: fixedEl ? !!fixedEl.checked : false,
       image: IE.sourceB64,
       strength: strengthEl ? parseFloat(strengthEl.value) : 0.75,
+      model_id: window.getModelPickTarget?.("ie-model-pick") || null,
     };
     // ⚠️⚠️ **点击后立刻给反馈**（2026-11-04 实测修）。
     // 之前这里是 `await postJSON(...)` 然后直接返回 —— 界面**一动不动**，
@@ -547,6 +548,7 @@
     if (stopBtn) stopBtn.addEventListener("click", doStop);
 
     initSourceUI();
+    window.loadModelPick?.("ie-model-pick", "swcap_text_to_image", "ie.model_id");
 
     const promptEl = $("ie-prompt");
     if (promptEl) {

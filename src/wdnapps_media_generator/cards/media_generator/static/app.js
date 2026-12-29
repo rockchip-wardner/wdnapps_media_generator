@@ -324,6 +324,7 @@
       prompt,
       steps: stepsEl ? parseInt(stepsEl.value, 10) : 8,
       fixed_noise: fixedEl ? !!fixedEl.checked : false,
+      model_id: window.getModelPickTarget?.("mg-model-pick") || null,
     };
     // ⚠️⚠️ **点击后立刻给反馈**（2026-11-04 实测修）。
     // 之前这里是 `await postJSON(...)` 然后直接返回 —— 界面**一动不动**，
@@ -447,6 +448,7 @@
     pollSnapshot();
     refreshHistory();
     connectWS();
+    window.loadModelPick?.("mg-model-pick", "swcap_text_to_image", "mg.model_id");
 
     // 兜底轮询：WS 断了也不至于完全瞎（WS 正常时这条是空转）。
     MG.pollHandle = setInterval(pollSnapshot, 5000);
